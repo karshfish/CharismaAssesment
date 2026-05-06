@@ -9,7 +9,15 @@ class ProductService
 {
     public function listProducts($perPage = 15)
     {
-        return Product::paginate($perPage);
+        $page = request('page', 1);
+        $cacheKey = "products_page_{$page}_perPage_{$perPage}";
+
+        return Cache::store('redis')->remember($cacheKey, 600, function () use ($perPage) {
+            $paginator = Product::paginate($perPage);
+            // Format into structural API payload cleanly before caching
+            $resource = new \App\Http\Resources\ProductCollection($paginator);
+            return $resource->toResponse(request())->getData(true);
+        });
     }
 
     public function getProductById($id)

@@ -23,8 +23,8 @@ class ProductController extends Controller
 
     public function index()
     {
-        $products = $this->productService->listProducts();
-        return new ProductCollection($products);
+        $payload = $this->productService->listProducts();
+        return response()->json($payload, $payload['status_code'] ?? 200);
     }
 
     public function show($id)
